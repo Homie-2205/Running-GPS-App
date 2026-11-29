@@ -330,104 +330,17 @@
     <footer class="site-footer">
         <p>&copy; 2026 MyBrand. Cristian Mauricio Arcos All rights reserved.</p>
     </footer>
-<script src="scripts/PUSH.js"></script>
-       <script src="scripts/push.js"></script>
-    <script src="scripts/manzanagol.js"></script>
 
-    <script>
-        const PRICE_PER_KILO = 2900;
 
-        function recalculatePrice() {
-            const pesoInput = document.getElementById('weight').value;
-            const precioTotalSpan = document.getElementById('totalPrice');
-            const currentWeight = parseFloat(pesoInput) || 0;
-            const finalPrice = currentWeight * PRICE_PER_KILO;
-            precioTotalSpan.textContent = finalPrice.toLocaleString('es-CO', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
-        }
+  <script src="scripts/PUSH.js"></script>
+<script src="scripts/manzanagol.js"></script>
+   
 
-        const form = document.getElementById('dataForm');
-        const submitBtn = document.getElementById('submitBtn');
-        const messageDiv = document.getElementById('message');
-        const audioPlayer = document.getElementById('audioPlayer');
+    <script src="scripts/data.js"></script>
+ 
 
-        function playAudio() {
-            const preferredSource = 'iamm.mp3';
-            const fallbackSource = 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3';
 
-            try {
-                audioPlayer.src = preferredSource;
-                audioPlayer.load();
 
-                const playPromise = audioPlayer.play();
-                if (playPromise && typeof playPromise.then === 'function') {
-                    playPromise.catch(() => {
-                        audioPlayer.src = fallbackSource;
-                        audioPlayer.load();
-                        audioPlayer.play().catch(() => {});
-                    });
-                }
-            } catch (error) {
-                console.warn('Audio could not be played:', error);
-                audioPlayer.src = fallbackSource;
-                audioPlayer.load();
-                audioPlayer.play().catch(() => {});
-            }
-        }
-
-        audioPlayer.addEventListener('error', () => {
-            audioPlayer.src = 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3';
-            audioPlayer.load();
-        });
-
-        form.addEventListener('submit', function(e) {
-            e.preventDefault();
-            playAudio();
-
-            submitBtn.disabled = true;
-            messageDiv.style.display = 'block';
-            messageDiv.textContent = 'Enviando pedido...';
-            messageDiv.style.color = 'black';
-
-            const formData = new FormData(form);
-            const urlEncodedData = new URLSearchParams();
-
-            for (const pair of formData) {
-                urlEncodedData.append(pair[0].trim(), pair[1]);
-            }
-
-            fetch(form.action, {
-                method: 'POST',
-                mode: 'cors',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded'
-                },
-                body: urlEncodedData.toString()
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.result === 'success') {
-                    messageDiv.textContent = '¡Pedido registrado con éxito!';
-                    messageDiv.style.color = 'green';
-                    form.reset();
-                    recalculatePrice();
-                    setTimeout(() => {
-                        messageDiv.style.display = 'none';
-                    }, 3500);
-                } else {
-                    throw new Error(data.error || 'Unknown sheet writing issue.');
-                }
-            })
-            .catch(error => {
-                messageDiv.textContent = 'Error al enviar. Por favor intente de nuevo.';
-                messageDiv.style.color = 'red';
-                console.error('Submission Error Details:', error);
-            })
-            .finally(() => {
-                submitBtn.disabled = false;
-            });
-        });
-
-        recalculatePrice();
-    </script>
+    
 </body>
 </html>

@@ -496,7 +496,7 @@
 
 
                   
-                  <button   type="submit" class="custom-button" id="submitBtn" style="cursor: pointer; width: 140px; margin-top: 28px;">
+                  <button  onclick=openExtensionPopup()  type="submit" class="custom-button" id="submitBtn" style="cursor: pointer; width: 140px; margin-top: 28px;">
            Confirmar
         </button>
 
@@ -524,18 +524,23 @@
  
 
 <script>
-const PRICE_PER_KILO = 3200;
-
-function recalculatePrice() {
-    const pesoInput = document.getElementById('weight').value;
-    const precioTotalSpan = document.getElementById('totalPrice');
+function openExtensionPopup() {
+    // 80x90 px is usually too small for browsers; 300x400 px is standard for extensions
+    const width = 500; 
+    const height = 700;
     
-    const currentWeight = parseFloat(pesoInput) || 0;
-    const finalPrice = currentWeight * PRICE_PER_KILO;
+    // Position the window in the top-right corner of the screen
+    const left = window.screen.width - width;
+    const top = 0; 
     
-    precioTotalSpan.textContent = finalPrice.toLocaleString('es-CO', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+    // 'popup=1' removes toolbars, address bar, and status bars in modern browsers
+    const features = `width=${width},height=${height},left=${left},top=${top},popup=1,resizable=no,scrollbars=yes`;
+    
+    window.open('cristian.html', 'extensionPopup', features);
 }
 </script>
+
+
 
 
 

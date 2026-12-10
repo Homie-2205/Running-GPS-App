@@ -1,5 +1,5 @@
 
-const PRICE_PER_KILO = 7300;
+const PRICE_PER_KILO = 4200;
 
 function recalculatePrice() {
     const pesoInput = document.getElementById('weight').value;

@@ -1,44 +1,40 @@
-import admin from 'firebase-admin';
-import { readFileSync } from 'fs';
+import { LeafletMap, TileLayer, Marker } from 'leaflet';
+import 'leaflet/styles.css';
 
-// 1. Load the service account JSON key file safely
-const serviceAccountUrl = new URL('./service-account.json', import.meta.url);
-const serviceAccount = JSON.parse(readFileSync(serviceAccountUrl, 'utf8'));
+// Initialize the map map view
+const map = new LeafletMap('map').setView([51.505, -0.09], 13);
 
-// 2. Initialize the Admin SDK with the key file
-admin.initializeApp({
-  credential: admin.credential.cert(serviceAccount)
-});
+// Initialize openstreetmap layers
+new TileLayer('https://openstreetmap.org{z}/{x}/{y}.png', {
+	maxZoom: 19,
+	attribution: '&copy; <a href="https://openstreetmap.org">OpenStreetMap</a>'
+}).addTo(map);
 
-console.log('Firebase Admin SDK initialized successfully!');
+// DOM Elements
+const loadLocationBtn = document.getElementById('loadLocationBtn');
 
-// --- Examples of backend operations you can now perform ---
+// Function to fetch data from backend and plot on map
+async function fetchMarkerFromBackend() {
+    try {
+        const response = await fetch('http://localhost:3000/api/coordinates');
+        if (!response.ok) throw new Error('Network error pulling backend data');
+        
+        const data = await response.json();
+        
+        // Pin marker using backend variables
+        const marker = new Marker([data.latitude, data.longitude]).addTo(map);
+        
+        // Optional popup binding
+        marker.bindPopup(`<b>${data.name}</b><br>Lat: ${data.latitude}, Lon: ${data.longitude}`).openPopup();
+        
+        // Pan map smoothly to the new backend coordinate
+        map.setView([data.latitude, data.longitude], 14);
 
-const db = admin.firestore();
-
-// Example: Retrieve documents from a Cloud Firestore collection
-async function getMyData() {
-  try {
-    const snapshot = await db.collection('users').get();
-    snapshot.forEach(doc => {
-      console.log(`User ID: ${doc.id} =>`, doc.data());
-    });
-  } catch (error) {
-    console.error('Error fetching Firestore data:', error);
-  }
+    } catch (error) {
+        console.error('Failed to update map from backend:', error);
+        alert('Could not reach backend server.');
+    }
 }
 
-// Example: Verify a client-side ID token sent from the browser
-async function verifyUserToken(idToken) {
-  try {
-    const decodedToken = await admin.auth().verifyIdToken(idToken);
-    console.log(`Success! Authenticated User UID: ${decodedToken.uid}`);
-    return decodedToken;
-  } catch (error) {
-    console.error('ID token verification failed:', error);
-    throw error;
-  }
-}
-
-// Run the Firestore example to test
-getMyData();
+// Event Listener
+loadLocationBtn.addEventListener('click', fetchMarkerFromBackend);

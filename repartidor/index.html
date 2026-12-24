@@ -657,7 +657,96 @@ font-family: Georgia, serif;
     
 </style>
 
-    
+    <style>
+
+<style>
+body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+  background-color: #f0f4f0;
+  font-family: Arial, sans-serif;
+}
+
+/* Main button styling */
+.leaf-btn {
+  position: relative;
+  overflow: hidden; /* Keeps leaves inside the button borders */
+  background: linear-gradient(135deg, #1b5e20, #2e7d32);
+  color: #ffffff;
+  border: none;
+  border-radius: 12px;
+  padding: 16px 36px;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(27, 94, 32, 0.3);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.leaf-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(27, 94, 32, 0.45);
+}
+
+/* Keeps text clearly above the falling leaves */
+.btn-text {
+  position: relative;
+  z-index: 2;
+}
+
+/* Base styling for each small leaf */
+.leaf {
+  position: absolute;
+  top: -20px;
+  font-size: 13px;
+  z-index: 1;
+  pointer-events: none; /* Prevents leaves from blocking button clicks */
+  animation: fallAndSway linear infinite;
+}
+
+/* Individual leaf positions, speeds, and delays */
+.leaf-1 { left: 12%; animation-duration: 3.2s; animation-delay: 0s; }
+.leaf-2 { left: 30%; animation-duration: 4.0s; animation-delay: 1.2s; }
+.leaf-3 { left: 52%; animation-duration: 2.8s; animation-delay: 0.5s; }
+.leaf-4 { left: 72%; animation-duration: 3.6s; animation-delay: 1.8s; }
+.leaf-5 { left: 88%; animation-duration: 3.0s; animation-delay: 0.8s; }
+
+/* Continuous falling and side-to-side swaying animation */
+@keyframes fallAndSway {
+  0% {
+    transform: translateY(0) translateX(0) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.95;
+  }
+  50% {
+    transform: translateY(38px) translateX(10px) rotate(180deg);
+  }
+  85% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateY(80px) translateX(-8px) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+
+
+
+
+
+</style>
+
+
+
+
+        
+    </style>
 </head>
 <body>
 
@@ -2565,9 +2654,18 @@ document.getElementById('imageInput').addEventListener('change', function(e) {
 
 </script>
 
-<a href="cristian.html" class="custom-button" id="submitBTNN" style="display: inline-block; text-align: center; text-decoration: none; cursor: pointer; width: 140px; margin-top: 28px;">
-    Confirmar
+<a href="cristian.html" class="leaf-btn"     style="display: inline-block; text-align: center; text-decoration: none; cursor: pointer; width: 140px; margin-top: 28px;"> <span class="btn-text">Click Me</span>
+    <span class="leaf leaf-1">🍃</span>
+    <span class="leaf leaf-2">🌿</span>
+    <span class="leaf leaf-3">🍃</span>
+    <span class="leaf leaf-4">🌱</span>
+    <span class="leaf leaf-5">🍃</span> 
+    Compra 
 </a>
+
+            <button class="leaf-btn">
+   
+  </button>
 
       
                <a href="https://checkout.wompi.co/l/VPOS_UtSYLy" class="custom-button">Contribuir</a>

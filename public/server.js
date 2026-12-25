@@ -9,16 +9,16 @@ const io = new Server(server, {
   cors: { origin: '*' }
 });
 
-// Serve index.html and receiver.html from /public
-app.use(express.static(path.join(__dirname, )));
+// Serve static files from the root directory (optional, remove if you don't want backend files exposed)
+app.use(express.static(__dirname));
 
-// Explicit routes for clarity
+// Explicit routes pointing to the root directory
 app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname + "/index.html"));
+  res.sendFile(path.join(__dirname, 'index.htm'));
 });
 
 app.get('/receiver', (req, res) => {
-  res.sendFile(path.join(__dirname + "/receiver.html"));
+  res.sendFile(path.join(__dirname, 'receiver.html'));
 });
 
 // Store latest coordinates (fallback: Palmira, Valle del Cauca)
@@ -30,7 +30,7 @@ io.on('connection', (socket) => {
   // Send the latest known location immediately when receiver connects
   socket.emit('recibir_ubicacion', latestLocation);
 
-  // Receive coordinates from index.html
+  // Receive coordinates from index.htm
   socket.on('enviar_ubicacion', (data) => {
     if (data && typeof data.lat === 'number' && typeof data.lng === 'number') {
       latestLocation = { lat: data.lat, lng: data.lng };

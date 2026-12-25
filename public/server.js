@@ -10,15 +10,15 @@ const io = new Server(server, {
 });
 
 // Serve index.html and receiver.html from /public
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, )));
 
 // Explicit routes for clarity
 app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+  res.sendFile(path.join(__dirname + "/index.html"));
 });
 
 app.get('/receiver', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'receiver.html'));
+  res.sendFile(path.join(__dirname + "/receiver.html"));
 });
 
 // Store latest coordinates (fallback: Palmira, Valle del Cauca)

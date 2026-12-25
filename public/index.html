@@ -3,51 +3,419 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Leaflet Map with Backend Connections</title>
+    <title>Jaguar Green Store</title>
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
     <style>
+        /* ==========================================================================
+           ESTILOS GENERALES Y DEL MAPA
+           ========================================================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
         body {
             margin: 0;
             padding: 0;
             font-family: Arial, sans-serif;
         }
+
+        .hero-header {
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+            height: 60vh;
+            border-bottom: 1px solid #ddd;
+        }
+
         #map {
-            width: 100vw;
-            height: 100vh;
             position: absolute;
-            top: 0;
-            left: 0;
+            inset: 0;
+            width: 100%;
+            height: 100%;
             z-index: 1;
         }
-        #controls {
-            position: absolute;
-            top: 20px;
-            left: 20px;
-            z-index: 10;
-            background: white;
-            padding: 15px;
-            border-radius: 8px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+
+        /* ==========================================================================
+           CONTENEDORES Y TIPOGRAFÍA
+           ========================================================================== */
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
         }
-        button {
-            padding: 10px 15px;
-            background: #007BFF;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
+
+        .container-section {
+            padding-top: 40px;
+            padding-bottom: 40px;
+            border-top: 1px solid #ffd24d;
+        }
+
+        .content-text h2 {
+            font-size: 2rem;
+            color: #333;
+            margin-bottom: 0.5rem;
+            font-family: Georgia, serif;
+            letter-spacing: 5px;
+            font-weight: 180;
+        }
+
+        .content-text h3 {
+            font-size: 1.3rem;
+            color: #666;
+            margin-bottom: 1rem;
+            font-family: Georgia, serif;
+            font-weight: 160;
+        }
+
+        /* ==========================================================================
+           GALERÍA Y MARCO GEOMÉTRICO DORADO
+           ========================================================================== */
+        .photo-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .outer-geometric-frame {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            padding: 9px;
+            border: 3px double #d4af37;
+            outline: 1px solid #f3e5ab;
+            outline-offset: -8px;
+            box-shadow: 
+                inset 0 0 15px rgba(212, 175, 55, 0.3),
+                0 0 20px rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .mid-geometric-lines {
+            width: 100%;
+            height: 100%;
+            padding: 19px;
+            border: 1px solid #aa7c11;
+            box-shadow: 
+                inset 0 0 0 2px #d4af37,
+                inset 0 0 0 6px #ffffff,
+                inset 0 0 0 8px #f3e5ab,
+                inset 0 0 0 10px #aa7c11;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .inner-sharp-border {
+            width: 100%;
+            height: 100%;
+            border: 4px double #d4af37;
+            box-shadow: 0 0 0 4px #ffffff;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #ffffff;
+        }
+
+        .inner-sharp-border img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* ==========================================================================
+           TABLA DE PERFIL
+           ========================================================================== */
+        .profile-table {
+            border-collapse: collapse;
+            font-family: 'Georgia', serif;
+            color: #555555;
+            font-size: 14px;
+            background-color: #ffffff;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .profile-table tr {
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .profile-table th {
+            padding: 12px 16px;
+            text-align: left;
             font-weight: bold;
+            color: #333333;
+            border-right: 2px solid #d4af37;
+            width: 35%;
+            background-color: #fafafa;
         }
-        button:hover { background: #0056b3; }
+
+        .profile-table td {
+            padding: 12px 16px;
+        }
+
+        .profile-table td.bold-name {
+            font-weight: bold;
+            color: #444444;
+        }
+
+        /* ==========================================================================
+           FOOTER Y RESPONSIVE
+           ========================================================================== */
+        .site-footer {
+            width: 100%;
+            background-color: #ffd480;
+            color: #1a1100;
+            text-align: center;
+            padding: 1.5rem;
+            margin-top: 3rem;
+            font-weight: 500;
+        }
+
+        @media screen and (max-width: 768px) {
+            body {
+                overflow-x: hidden;
+            }
+        }
     </style>
+
+    
+ <style>
+
+
+
+     /* Contenedor padre que une el mapa y las coordenadas */
+  .contenedor-mapa {
+    position: relative;
+    width: 100%;
+    height: 100vh; /* O el alto que estés usando para tu mapa */
+  }
+  #coordenadas {
+    position: fixed;
+    top: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000; /* Keeps it visible above the Leaflet map */
+    background: rgba(0, 0, 0, 0.85);
+    color: #00ff88;
+    font-family: monospace;
+    font-size: 16px;
+    font-weight: bold;
+    padding: 10px 18px;
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+  }
+</style>
+
+
+
+
+     
+ </style>
 </head>
 <body>
 
-    <div id="controls">
-        <button id="loadLocationBtn">Fetch Pin From Backend</button>
+
+    <header class="hero-header">
+        <div class="contenedor-mapa">
+             <div id="coordenadas">Esperando coordenadas...</div>
+        <div id="map"></div>
+
+            </div>
+    </header>
+
+    <div class="main-container">
+        <section class="content-text">
+            <div class="container-section">
+                <h2>Rompe los Limites</h2>
+                <h3>Trabaja con amor</h3>
+
+                <div class="photo-gallery">
+                    <div class="outer-geometric-frame">
+                        <div class="mid-geometric-lines">
+                            <div class="inner-sharp-border">
+                                <img src="https://homie-2205.github.io/GPS-distance/profil2.png" alt="Profile Photo">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <table class="profile-table">
+                    <tbody>
+                        <tr>
+                            <th>ID / Document</th>
+                            <td>1021773</td>
+                        </tr>
+                        <tr>
+                            <th>Name</th>
+                            <td class="bold-name">Cristian</td>
+                        </tr>
+                        <tr>
+                            <th>Phone</th>
+                            <td>3156545314</td>
+                        </tr>
+                        <tr>
+                            <th>Address</th>
+                            <td>Calle 56 38-60 Palmira</td>
+                        </tr>
+                        <tr>
+                            <th>Neighborhood</th>
+                            <td>Simon Bolivar</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
     </div>
 
-    <div id="map"></div>
+    <footer class="site-footer">
+        <p>&copy; 2026 MyBrand. Cristian Mauricio Arcos All rights reserved.</p>
+    </footer>
 
-    <script type="module" src="index.js"></script>
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <!-- Socket.IO Client -->
+    <script src="/socket.io/socket.io.js"></script>
+
+   
+   
+
+
+
+
+
+<script>
+
+const map = L.map('map').setView([51.505, -0.09], 13);
+
+// Fetch layer settings dynamically from the Node.js backend
+fetch('http://localhost:3000/api/map-config')
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Network response was not ok');
+        }
+        return response.json();
+    })
+    .then(config => {
+        // Create tile layer using background details supplied by server
+        L.tileLayer(config.urlTemplate, {
+            maxZoom: config.options.maxZoom,
+            attribution: config.options.attribution
+        }).addTo(map);
+        
+        console.log('Map configuration loaded successfully from backend.');
+        
+        // Trigger Geolocation after map layers are successfully ready
+        initializeGeolocation();
+    })
+    .catch(error => {
+        console.error('Error fetching map configuration:', error);
+        // Fallback tile layer if backend is unreachable
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+
+        // Trigger Geolocation even if fallback is used
+        initializeGeolocation();
+    });
+
+// --- New GPS & Circle Pin Functionality ---
+
+// Keep track of the marker and latest coordinates
+let currentMarker = null;
+let ultimaLat = null;
+let ultimaLng = null;
+
+function initializeGeolocation() {
+    if ("geolocation" in navigator) {
+        
+        // 1. Use watchPosition to continuously get the latest GPS coordinates
+        const watchId = navigator.geolocation.watchPosition(
+            (position) => {
+                const lat = position.coords.latitude;
+                const lng = position.coords.longitude;
+                const accuracy = position.coords.accuracy;
+
+                // Save latest coordinates for the 3-second display interval
+                ultimaLat = lat;
+                ultimaLng = lng;
+
+                console.log("Latest GPS tracking update:", lat, lng);
+
+                // 2. Throttle or update the map marker
+                if (!currentMarker) {
+                    // First-time setup: Center map and create the marker
+                    map.setView([lat, lng], 16);
+
+                    currentMarker = L.circle([lat, lng], {
+                        color: '#1a73e8',       
+                        fillColor: '#34a853',   
+                        fillOpacity: 0.6,       
+                        radius: 20              
+                    }).addTo(map);
+
+                    currentMarker.bindPopup(`<b>Your GPS Location</b><br>Accuracy: ${Math.round(accuracy)} meters`).openPopup();
+                } else {
+                    // Subsequent updates: Move existing marker and smoothly pan map
+                    currentMarker.setLatLng([lat, lng]);
+                    currentMarker.setPopupContent(`<b>Your GPS Location</b><br>Accuracy: ${Math.round(accuracy)} meters`);
+                    
+                    // Smoothly pan the map to the new position every time it changes
+                    map.panTo([lat, lng]);
+                }
+            },
+            (error) => {
+                console.error("GPS Geolocation failed:", error.message);
+                alert("Could not retrieve your GPS location. Please check your browser permissions.");
+            },
+            {
+                enableHighAccuracy: true, 
+                timeout: 10000,           
+                maximumAge: 0             // Ensures you get a fresh GPS reading, not a cached one
+            }
+        );
+
+        // Optional: If you strictly want to force a log or logic exactly every 3000ms 
+        // regardless of whether the device moved, you can keep a interval running alongside it:
+        setInterval(() => {
+            if (currentMarker) {
+                const currentLatLng = currentMarker.getLatLng();
+                console.log("3-Second Interval Heartbeat. Current position:", currentLatLng.lat, currentLatLng.lng);
+            }
+        }, 3000);
+
+    } else {
+        alert("Geolocation services are not supported by this browser.");
+    }
+}
+
+// Update coordinates on screen every 3 seconds
+setInterval(() => {
+    if (ultimaLat !== null && ultimaLng !== null) {
+        const texto = `Lat: ${ultimaLat.toFixed(6)}, Lng: ${ultimaLng.toFixed(6)}`;
+        const el1 = document.getElementById('coordenadas');
+
+        if (el1) {
+            el1.textContent = texto;
+        }
+    }
+}, 3000);
+
+</script>
+
+
+
+
+
+
 </body>
 </html>

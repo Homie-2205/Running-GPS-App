@@ -660,6 +660,15 @@ font-family: Georgia, serif;
 
 
 <style>
+body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+  background-color: #f0f4f0;
+  font-family: Arial, sans-serif;
+}
 
 /* Main button styling */
 .leaf-btn {
@@ -725,18 +734,21 @@ font-family: Georgia, serif;
     opacity: 0;
   }
 }
-
-
-cart-icon {
-  width: 7px;
-  height: 7px;
+/* Cart icon scaled 11x smaller (22px -> 2px) */
+.cart-icon {
+  width: 19px;
+  height: 19px;
   flex-shrink: 0;
   transition: transform 0.2s ease;
 }
 
 
 
+
+
+
 </style>
+
 
 
 

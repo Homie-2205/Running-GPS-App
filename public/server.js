@@ -1,60 +1,53 @@
+const express = require('express');
+const http = require('http');
+const { Server } = require('socket.io');
+const path = require('path');
 
-
-        
-
-
-const express = require("express");
 const app = express();
-
-app.use(express.json());
-
-let latestLocation = null;
-
-// Open the HTML page
-app.get("/", (req, res) => {
-    res.sendFile(__dirname + "/index.html");
+const server = http.createServer(app);
+const io = new Server(server, {
+  cors: { origin: '*' }
 });
 
-// Receive GPS coordinates
-app.post("/api/location", (req, res) => {
-    const { latitude, longitude, accuracy } = req.body;
+// Serve index.html and receiver.html from /public
+app.use(express.static(path.join(__dirname, 'public')));
 
-    if (
-        !Number.isFinite(latitude) ||
-        !Number.isFinite(longitude)
-    ) {
-        return res.status(400).json({
-            error: "Invalid GPS coordinates"
-        });
+// Explicit routes for clarity
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+
+app.get('/receiver', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'receiver.html'));
+});
+
+// Store latest coordinates (fallback: Palmira, Valle del Cauca)
+let latestLocation = { lat: 3.5394, lng: -76.3036 };
+
+io.on('connection', (socket) => {
+  console.log('Client connected:', socket.id);
+
+  // Send the latest known location immediately when receiver connects
+  socket.emit('recibir_ubicacion', latestLocation);
+
+  // Receive coordinates from index.html
+  socket.on('enviar_ubicacion', (data) => {
+    if (data && typeof data.lat === 'number' && typeof data.lng === 'number') {
+      latestLocation = { lat: data.lat, lng: data.lng };
     }
+  });
 
-    latestLocation = {
-        latitude,
-        longitude,
-        accuracy,
-        timestamp: new Date().toISOString()
-    };
-
-    console.log("GPS UPDATED:", latestLocation);
-
-    res.json({
-        success: true,
-        location: latestLocation
-    });
+  socket.on('disconnect', () => {
+    console.log('Client disconnected:', socket.id);
+  });
 });
 
-// Get latest GPS coordinates
-app.get("/api/location", (req, res) => {
-    res.json(latestLocation);
-});
+// Broadcast coordinates to receiver.html every 3 seconds
+setInterval(() => {
+  io.emit('recibir_ubicacion', latestLocation);
+}, 3000);
 
 const PORT = process.env.PORT || 3000;
-
-app.listen(PORT, "0.0.0.0", () => {
-    console.log("GPS backend running on port " + PORT);
+server.listen(PORT, () => {
+  console.log(`Server running on http://localhost:${PORT}`);
 });
-
-
-
-
-    

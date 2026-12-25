@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jaguar Green Store</title>
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <style>
+        /* ==========================================================================
+           ESTILOS GENERALES Y DEL MAPA
+           ========================================================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        .hero-header {
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+            height: 60vh;
+            border-bottom: 1px solid #ddd;
+        }
+
+        #map {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* ==========================================================================
+           CONTENEDORES Y TIPOGRAFÍA
+           ========================================================================== */
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .container-section {
+            padding-top: 40px;
+            padding-bottom: 40px;
+            border-top: 1px solid #ffd24d;
+        }
+
+        .content-text h2 {
+            font-size: 2rem;
+            color: #333;
+            margin-bottom: 0.5rem;
+            font-family: Georgia, serif;
+            letter-spacing: 5px;
+            font-weight: 180;
+        }
+
+        .content-text h3 {
+            font-size: 1.3rem;
+            color: #666;
+            margin-bottom: 1rem;
+            font-family: Georgia, serif;
+            font-weight: 160;
+        }
+
+        /* ==========================================================================
+           GALERÍA Y MARCO GEOMÉTRICO DORADO
+           ========================================================================== */
+        .photo-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .outer-geometric-frame {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            padding: 9px;
+            border: 3px double #d4af37;
+            outline: 1px solid #f3e5ab;
+            outline-offset: -8px;
+            box-shadow: 
+                inset 0 0 15px rgba(212, 175, 55, 0.3),
+                0 0 20px rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .mid-geometric-lines {
+            width: 100%;
+            height: 100%;
+            padding: 19px;
+            border: 1px solid #aa7c11;
+            box-shadow: 
+                inset 0 0 0 2px #d4af37,
+                inset 0 0 0 6px #ffffff,
+                inset 0 0 0 8px #f3e5ab,
+                inset 0 0 0 10px #aa7c11;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .inner-sharp-border {
+            width: 100%;
+            height: 100%;
+            border: 4px double #d4af37;
+            box-shadow: 0 0 0 4px #ffffff;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #ffffff;
+        }
+
+        .inner-sharp-border img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* ==========================================================================
+           TABLA DE PERFIL
+           ========================================================================== */
+        .profile-table {
+            border-collapse: collapse;
+            font-family: 'Georgia', serif;
+            color: #555555;
+            font-size: 14px;
+            background-color: #ffffff;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .profile-table tr {
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .profile-table th {
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: bold;
+            color: #333333;
+            border-right: 2px solid #d4af37;
+            width: 35%;
+            background-color: #fafafa;
+        }
+
+        .profile-table td {
+            padding: 12px 16px;
+        }
+
+        .profile-table td.bold-name {
+            font-weight: bold;
+            color: #444444;
+        }
+
+        /* ==========================================================================
+           FOOTER Y RESPONSIVE
+           ========================================================================== */
+        .site-footer {
+            width: 100%;
+            background-color: #ffd480;
+            color: #1a1100;
+            text-align: center;
+            padding: 1.5rem;
+            margin-top: 3rem;
+            font-weight: 500;
+        }
+
+        @media screen and (max-width: 768px) {
+            body {
+                overflow-x: hidden;
+            }
+        }
+    </style>
+
+    
+ <style>
+
+
+
+     /* Contenedor padre que une el mapa y las coordenadas */
+  .contenedor-mapa {
+    position: relative;
+    width: 100%;
+    height: 100vh; /* O el alto que estés usando para tu mapa */
+  }
+  #coordenadas {
+    position: fixed;
+    top: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000; /* Keeps it visible above the Leaflet map */
+    background: rgba(0, 0, 0, 0.85);
+    color: #00ff88;
+    font-family: monospace;
+    font-size: 16px;
+    font-weight: bold;
+    padding: 10px 18px;
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+  }
+</style>
+
+
+
+
+     
+ </style>
+</head>
+<body>
+
+
+    <header class="hero-header">
+        <div class="contenedor-mapa">
+             <div id="coordenadas">Esperando coordenadas...</div>
+        <div id="map"></div>
+
+            </div>
+    </header>
+
+    <div class="main-container">
+        <section class="content-text">
+            <div class="container-section">
+                <h2>Rompe los Limites</h2>
+                <h3>Trabaja con amor</h3>
+
+                <div class="photo-gallery">
+                    <div class="outer-geometric-frame">
+                        <div class="mid-geometric-lines">
+                            <div class="inner-sharp-border">
+                                <img src="https://homie-2205.github.io/GPS-distance/profil2.png" alt="Profile Photo">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <table class="profile-table">
+                    <tbody>
+                        <tr>
+                            <th>ID / Document</th>
+                            <td>1021773</td>
+                        </tr>
+                        <tr>
+                            <th>Name</th>
+                            <td class="bold-name">Cristian</td>
+                        </tr>
+                        <tr>
+                            <th>Phone</th>
+                            <td>3156545314</td>
+                        </tr>
+                        <tr>
+                            <th>Address</th>
+                            <td>Calle 56 38-60 Palmira</td>
+                        </tr>
+                        <tr>
+                            <th>Neighborhood</th>
+                            <td>Simon Bolivar</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <footer class="site-footer">
+        <p>&copy; 2026 MyBrand. Cristian Mauricio Arcos All rights reserved.</p>
+    </footer>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="/socket.io/socket.io.js"></script>
+<script>
+  const socket = io();
+
+  let ultimaLat = 3.5394;
+  let ultimaLng = -76.3036;
+
+  // Initialize Leaflet map (assumes <div id="map"></div> exists in your HTML)
+  const map = L.map('map').setView([ultimaLat, ultimaLng], 15);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(map);
+
+  // Create the moving circle marker
+  const circle = L.circle([ultimaLat, ultimaLng], {
+    color: '#007bff',
+    fillColor: '#007bff',
+    fillOpacity: 0.4,
+    radius: 30
+  }).addTo(map);
+
+  // Listen for the backend's 3-second broadcast
+  socket.on('recibir_ubicacion', (data) => {
+    if (data && typeof data.lat === 'number' && typeof data.lng === 'number') {
+      ultimaLat = data.lat;
+      ultimaLng = data.lng;
+
+      // Update circle position and smoothly pan the map
+      circle.setLatLng([ultimaLat, ultimaLng]);
+      map.panTo([ultimaLat, ultimaLng]);
+
+      // Update on-screen coordinate display (assumes <div id="coordenadas"></div> exists)
+      const coordsEl = document.getElementById('coordenadas');
+      if (coordsEl) {
+        coordsEl.textContent = `Lat: ${ultimaLat.toFixed(6)}, Lng: ${ultimaLng.toFixed(6)}`;
+      }
+    }
+  });
+</script>
+
+   
+
+
+
+
+
+
+
+
+
+</body>
+</html>

@@ -283,50 +283,100 @@
     <!-- Leaflet JS -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="/socket.io/socket.io.js"></script>
-<script>
- const socket = io();
 
-let ultimaLat = null;
-let ultimaLng = null;
-let circle = null;
+ 
 
-// Initialize Leaflet map without hardcoded coordinates
-const map = L.map('map').fitWorld();
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  attribution: '&copy; OpenStreetMap contributors'
-}).addTo(map);
 
-// Listen for the backend's 3-second broadcast
-socket.on('recibir_ubicacion', (data) => {
-  if (data && typeof data.lat === 'number' && typeof data.lng === 'number') {
-    // Only proceed if this is the first coordinate or if the coordinates actually changed
-    if (data.lat !== ultimaLat || data.lng !== ultimaLng) {
-      ultimaLat = data.lat;
-      ultimaLng = data.lng;
 
-      if (!circle) {
-        // Create the circle and zoom in on the very first real coordinate
-        circle = L.circle([ultimaLat, ultimaLng], {
-          color: '#007bff',
-          fillColor: '#007bff',
-          fillOpacity: 0.4,
-          radius: 30
-        }).addTo(map);
-        map.setView([ultimaLat, ultimaLng], 15);
-      } else {
-        // Update circle position and smoothly pan the map
-        circle.setLatLng([ultimaLat, ultimaLng]);
-        map.panTo([ultimaLat, ultimaLng]);
-      }
 
-      // Update on-screen coordinate display
-      const coordsEl = document.getElementById('coordenadas');
-      if (coordsEl) {
-        coordsEl.textContent = `Lat: ${ultimaLat.toFixed(6)}, Lng: ${ultimaLng.toFixed(6)}`;
-      }
-    }
-  }
-});
+    
+
+    
+    
+
+    
+
+    <script>
+
+        // Connect to Node.js backend
+        const socket = io();
+
+        // Initialize map
+        const map = L.map('map').setView([3.4516, -76.5320], 13);
+
+        // OpenStreetMap layer
+        L.tileLayer(
+            'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+            {
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap contributors'
+            }
+        ).addTo(map);
+
+        // GPS marker
+        let gpsMarker = null;
+
+        // Connection status
+        socket.on('connect', () => {
+
+            document.getElementById('status').textContent =
+                'Connected to GPS backend';
+
+        });
+
+        socket.on('disconnect', () => {
+
+            document.getElementById('status').textContent =
+                'Disconnected from backend';
+
+        });
+
+        // RECEIVE GPS COORDINATES FROM DEVICE A
+        socket.on('recibir_ubicacion', (data) => {
+
+            if (
+                typeof data.lat !== 'number' ||
+                typeof data.lng !== 'number'
+            ) {
+                return;
+            }
+
+            const lat = data.lat;
+            const lng = data.lng;
+
+            // Display coordinates
+            document.getElementById('gps').innerHTML =
+                '<b>Latitude:</b> ' + lat.toFixed(6) +
+                '<br><b>Longitude:</b> ' + lng.toFixed(6) +
+                '<br><b>Last update:</b> ' +
+                new Date().toLocaleTimeString();
+
+            // Create or update marker
+            if (!gpsMarker) {
+
+                gpsMarker = L.marker([lat, lng]).addTo(map);
+
+                gpsMarker.bindPopup('Device A GPS Location');
+
+            } else {
+
+                gpsMarker.setLatLng([lat, lng]);
+
+            }
+
+            // Move map to latest GPS position
+            map.setView([lat, lng], 16);
+
+            console.log(
+                'GPS received:',
+                lat,
+                lng
+            );
+
+        });
+
+    
+
 
 </script>
 

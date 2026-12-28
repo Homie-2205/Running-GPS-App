@@ -284,42 +284,50 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="/socket.io/socket.io.js"></script>
 <script>
-  const socket = io();
+ const socket = io();
 
-  let ultimaLat = 3.5394;
-  let ultimaLng = -76.3036;
+let ultimaLat = null;
+let ultimaLng = null;
+let circle = null;
 
-  // Initialize Leaflet map (assumes <div id="map"></div> exists in your HTML)
-  const map = L.map('map').setView([ultimaLat, ultimaLng], 15);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '&copy; OpenStreetMap contributors'
-  }).addTo(map);
+// Initialize Leaflet map without hardcoded coordinates
+const map = L.map('map').fitWorld();
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '&copy; OpenStreetMap contributors'
+}).addTo(map);
 
-  // Create the moving circle marker
-  const circle = L.circle([ultimaLat, ultimaLng], {
-    color: '#007bff',
-    fillColor: '#007bff',
-    fillOpacity: 0.4,
-    radius: 30
-  }).addTo(map);
-
-  // Listen for the backend's 3-second broadcast
-  socket.on('recibir_ubicacion', (data) => {
-    if (data && typeof data.lat === 'number' && typeof data.lng === 'number') {
+// Listen for the backend's 3-second broadcast
+socket.on('recibir_ubicacion', (data) => {
+  if (data && typeof data.lat === 'number' && typeof data.lng === 'number') {
+    // Only proceed if this is the first coordinate or if the coordinates actually changed
+    if (data.lat !== ultimaLat || data.lng !== ultimaLng) {
       ultimaLat = data.lat;
       ultimaLng = data.lng;
 
-      // Update circle position and smoothly pan the map
-      circle.setLatLng([ultimaLat, ultimaLng]);
-      map.panTo([ultimaLat, ultimaLng]);
+      if (!circle) {
+        // Create the circle and zoom in on the very first real coordinate
+        circle = L.circle([ultimaLat, ultimaLng], {
+          color: '#007bff',
+          fillColor: '#007bff',
+          fillOpacity: 0.4,
+          radius: 30
+        }).addTo(map);
+        map.setView([ultimaLat, ultimaLng], 15);
+      } else {
+        // Update circle position and smoothly pan the map
+        circle.setLatLng([ultimaLat, ultimaLng]);
+        map.panTo([ultimaLat, ultimaLng]);
+      }
 
-      // Update on-screen coordinate display (assumes <div id="coordenadas"></div> exists)
+      // Update on-screen coordinate display
       const coordsEl = document.getElementById('coordenadas');
       if (coordsEl) {
         coordsEl.textContent = `Lat: ${ultimaLat.toFixed(6)}, Lng: ${ultimaLng.toFixed(6)}`;
       }
     }
-  });
+  }
+});
+
 </script>
 
    

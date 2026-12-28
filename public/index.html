@@ -292,125 +292,67 @@
 
 
 
+
+
+
+
+
+
 <script>
+const socket = io();
 
-const map = L.map('map').setView([51.505, -0.09], 13);
-
-// Fetch layer settings dynamically from the Node.js backend
-fetch('http://localhost:3000/api/map-config')
-    .then(response => {
-        if (!response.ok) {
-            throw new Error('Network response was not ok');
-        }
-        return response.json();
-    })
-    .then(config => {
-        // Create tile layer using background details supplied by server
-        L.tileLayer(config.urlTemplate, {
-            maxZoom: config.options.maxZoom,
-            attribution: config.options.attribution
-        }).addTo(map);
-        
-        console.log('Map configuration loaded successfully from backend.');
-        
-        // Trigger Geolocation after map layers are successfully ready
-        initializeGeolocation();
-    })
-    .catch(error => {
-        console.error('Error fetching map configuration:', error);
-        // Fallback tile layer if backend is unreachable
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxZoom: 19,
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        }).addTo(map);
-
-        // Trigger Geolocation even if fallback is used
-        initializeGeolocation();
-    });
-
-// --- New GPS & Circle Pin Functionality ---
-
-// Keep track of the marker and latest coordinates
-let currentMarker = null;
+// Latest GPS coordinates
 let ultimaLat = null;
 let ultimaLng = null;
 
-function initializeGeolocation() {
-    if ("geolocation" in navigator) {
-        
-        // 1. Use watchPosition to continuously get the latest GPS coordinates
-        const watchId = navigator.geolocation.watchPosition(
-            (position) => {
-                const lat = position.coords.latitude;
-                const lng = position.coords.longitude;
-                const accuracy = position.coords.accuracy;
+// 1. Continuously track GPS movement
+navigator.geolocation.watchPosition(
 
-                // Save latest coordinates for the 3-second display interval
-                ultimaLat = lat;
-                ultimaLng = lng;
+    (position) => {
 
-                console.log("Latest GPS tracking update:", lat, lng);
+        ultimaLat = position.coords.latitude;
+        ultimaLng = position.coords.longitude;
 
-                // 2. Throttle or update the map marker
-                if (!currentMarker) {
-                    // First-time setup: Center map and create the marker
-                    map.setView([lat, lng], 16);
+        console.log("GPS movement:", ultimaLat, ultimaLng);
 
-                    currentMarker = L.circle([lat, lng], {
-                        color: '#1a73e8',       
-                        fillColor: '#34a853',   
-                        fillOpacity: 0.6,       
-                        radius: 20              
-                    }).addTo(map);
+    },
 
-                    currentMarker.bindPopup(`<b>Your GPS Location</b><br>Accuracy: ${Math.round(accuracy)} meters`).openPopup();
-                } else {
-                    // Subsequent updates: Move existing marker and smoothly pan map
-                    currentMarker.setLatLng([lat, lng]);
-                    currentMarker.setPopupContent(`<b>Your GPS Location</b><br>Accuracy: ${Math.round(accuracy)} meters`);
-                    
-                    // Smoothly pan the map to the new position every time it changes
-                    map.panTo([lat, lng]);
-                }
-            },
-            (error) => {
-                console.error("GPS Geolocation failed:", error.message);
-                alert("Could not retrieve your GPS location. Please check your browser permissions.");
-            },
-            {
-                enableHighAccuracy: true, 
-                timeout: 10000,           
-                maximumAge: 0             // Ensures you get a fresh GPS reading, not a cached one
-            }
-        );
+    (error) => {
+        console.error("GPS error:", error.message);
+    },
 
-        // Optional: If you strictly want to force a log or logic exactly every 3000ms 
-        // regardless of whether the device moved, you can keep a interval running alongside it:
-        setInterval(() => {
-            if (currentMarker) {
-                const currentLatLng = currentMarker.getLatLng();
-                console.log("3-Second Interval Heartbeat. Current position:", currentLatLng.lat, currentLatLng.lng);
-            }
-        }, 3000);
-
-    } else {
-        alert("Geolocation services are not supported by this browser.");
+    {
+        enableHighAccuracy: true,
+        maximumAge: 0,
+        timeout: 10000
     }
-}
 
-// Update coordinates on screen every 3 seconds
+);
+
+// 2. COPY latest GPS coordinates every 3 seconds
 setInterval(() => {
-    if (ultimaLat !== null && ultimaLng !== null) {
-        const texto = `Lat: ${ultimaLat.toFixed(6)}, Lng: ${ultimaLng.toFixed(6)}`;
-        const el1 = document.getElementById('coordenadas');
 
-        if (el1) {
-            el1.textContent = texto;
-        }
+    if (ultimaLat !== null && ultimaLng !== null) {
+
+        const coordinates = {
+            lat: ultimaLat,
+            lng: ultimaLng
+        };
+
+        // Send coordinates to Node.js backend
+        socket.emit('enviar_ubicacion', coordinates);
+
+        console.log("Coordinates copied to receiver:", coordinates);
+
     }
+
 }, 3000);
 
 </script>
+
+
+
+
 
 
 

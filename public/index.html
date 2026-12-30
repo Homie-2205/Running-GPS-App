@@ -299,55 +299,45 @@
 
 
 <script>
-const socket = io();
+  const socket = io();
 
-// Latest GPS coordinates
-let ultimaLat = null;
-let ultimaLng = null;
+  let ultimaLat = 3.5394;
+  let ultimaLng = -76.3036;
 
-// 1. Continuously track GPS movement
-navigator.geolocation.watchPosition(
+  // Initialize Leaflet map (assumes <div id="map"></div> exists in your HTML)
+  const map = L.map('map').setView([ultimaLat, ultimaLng], 15);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(map);
 
-    (position) => {
+  // Create the moving circle marker
+  const circle = L.circle([ultimaLat, ultimaLng], {
+    color: '#007bff',
+    fillColor: '#007bff',
+    fillOpacity: 0.4,
+    radius: 30
+  }).addTo(map);
 
-        ultimaLat = position.coords.latitude;
-        ultimaLng = position.coords.longitude;
+  // Listen for the backend's 3-second broadcast
+  socket.on('recibir_ubicacion', (data) => {
+    if (data && typeof data.lat === 'number' && typeof data.lng === 'number') {
+      ultimaLat = data.lat;
+      ultimaLng = data.lng;
 
-        console.log("GPS movement:", ultimaLat, ultimaLng);
+      // Update circle position and smoothly pan the map
+      circle.setLatLng([ultimaLat, ultimaLng]);
+      map.panTo([ultimaLat, ultimaLng]);
 
-    },
-
-    (error) => {
-        console.error("GPS error:", error.message);
-    },
-
-    {
-        enableHighAccuracy: true,
-        maximumAge: 0,
-        timeout: 10000
+      // Update on-screen coordinate display (assumes <div id="coordenadas"></div> exists)
+      const coordsEl = document.getElementById('coordenadas');
+      if (coordsEl) {
+        coordsEl.textContent = `Lat: ${ultimaLat.toFixed(6)}, Lng: ${ultimaLng.toFixed(6)}`;
+      }
     }
+  });
 
-);
 
-// 2. COPY latest GPS coordinates every 3 seconds
-setInterval(() => {
-
-    if (ultimaLat !== null && ultimaLng !== null) {
-
-        const coordinates = {
-            lat: ultimaLat,
-            lng: ultimaLng
-        };
-
-        // Send coordinates to Node.js backend
-        socket.emit('enviar_ubicacion', coordinates);
-
-        console.log("Coordinates copied to receiver:", coordinates);
-
-    }
-
-}, 3000);
-
+    
 </script>
 
 

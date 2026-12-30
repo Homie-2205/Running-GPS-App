@@ -1,3 +1,5 @@
+
+
 const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
@@ -21,16 +23,14 @@ app.get('/receiver', (req, res) => {
   res.sendFile(path.join(__dirname, 'receiver.html'));
 });
 
-// Start empty until the sender transmits real coordinates
-let latestLocation = null;
+// Store latest coordinates (fallback: Palmira, Valle del Cauca)
+let latestLocation = { lat: 3.5394, lng: -76.3036 };
 
 io.on('connection', (socket) => {
   console.log('Client connected:', socket.id);
 
-  // Send the latest known location immediately if one has been received
-  if (latestLocation) {
-    socket.emit('recibir_ubicacion', latestLocation);
-  }
+  // Send the latest known location immediately when receiver connects
+  socket.emit('recibir_ubicacion', latestLocation);
 
   // Receive coordinates from index.htm
   socket.on('enviar_ubicacion', (data) => {
@@ -44,11 +44,9 @@ io.on('connection', (socket) => {
   });
 });
 
-// Broadcast the copied coordinates to receiver.html every 3 seconds
+// Broadcast coordinates to receiver.html every 3 seconds
 setInterval(() => {
-  if (latestLocation) {
-    io.emit('recibir_ubicacion', latestLocation);
-  }
+  io.emit('recibir_ubicacion', latestLocation);
 }, 3000);
 
 const PORT = process.env.PORT || 3000;
